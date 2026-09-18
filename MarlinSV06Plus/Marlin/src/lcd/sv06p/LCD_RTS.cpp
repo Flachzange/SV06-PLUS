@@ -301,7 +301,7 @@ void RTSSHOW::RTS_Init()
     queue.enqueue_now_P(PSTR("M420 S1"));
   #endif
   last_zoffset = zprobe_zoffset = probe.offset.z;
-  RTS_SndData(probe.offset.z * 100, AUTO_BED_LEVEL_ZOFFSET_VP);
+  RTS_SndData((int)LROUND(probe.offset.z * 100.0f), AUTO_BED_LEVEL_ZOFFSET_VP);
 
   last_target_temperature_bed = thermalManager.temp_bed.target;
   last_target_temperature[0] = thermalManager.temp_hotend[0].target;
@@ -790,7 +790,7 @@ void RTSSHOW::RTS_HandleData()
       if(recdat.data[0] == 1)//进入调整界面
       {
         RTS_SndData(thermalManager.fan_speed[0], Fan_speed_VP);
-        RTS_SndData(probe.offset.z * 100, AUTO_BED_LEVEL_ZOFFSET_VP);
+        RTS_SndData((int)LROUND(probe.offset.z * 100.0f), AUTO_BED_LEVEL_ZOFFSET_VP);
         if(Mode_flag)
         {
           RTS_SndData(ExchangePageBase + 28, ExchangepageAddr);
@@ -1101,7 +1101,7 @@ void RTSSHOW::RTS_HandleData()
           feedrate_percentage = 100;
           RTS_SndData(feedrate_percentage, PRINT_SPEED_RATE_VP);
           zprobe_zoffset = last_zoffset;
-          RTS_SndData(probe.offset.z * 100, AUTO_BED_LEVEL_ZOFFSET_VP);
+          RTS_SndData((int)LROUND(probe.offset.z * 100.0f), AUTO_BED_LEVEL_ZOFFSET_VP);
           PoweroffContinue = true;
           if(Mode_flag)
           {
@@ -1755,7 +1755,7 @@ void RTSSHOW::RTS_HandleData()
           PoweroffContinue = true;
           sdcard_pause_check = true;
           zprobe_zoffset = probe.offset.z;
-          RTS_SndData(probe.offset.z * 100, AUTO_BED_LEVEL_ZOFFSET_VP);
+          RTS_SndData((int)LROUND(probe.offset.z * 100.0f), AUTO_BED_LEVEL_ZOFFSET_VP);
           RTS_SndData(feedrate_percentage, PRINT_SPEED_RATE_VP);
           PrintFlag = 2;
         }
@@ -1870,7 +1870,7 @@ void RTSSHOW::RTS_HandleData()
         feedrate_percentage = 100;
         RTS_SndData(feedrate_percentage, PRINT_SPEED_RATE_VP);
         zprobe_zoffset = last_zoffset;
-        RTS_SndData(probe.offset.z * 100, AUTO_BED_LEVEL_ZOFFSET_VP);
+        RTS_SndData((int)LROUND(probe.offset.z * 100.0f), AUTO_BED_LEVEL_ZOFFSET_VP);
         PoweroffContinue = true;
         if(Mode_flag)
         {
@@ -1999,7 +1999,7 @@ void RTSSHOW::RTS_HandleData()
         rtscheck.RTS_SndData(Beep, SoundAddr);
         zprobe_zoffset = 0;
         last_zoffset = 0;
-        RTS_SndData(probe.offset.z * 100, AUTO_BED_LEVEL_ZOFFSET_VP);
+        RTS_SndData((int)LROUND(probe.offset.z * 100.0f), AUTO_BED_LEVEL_ZOFFSET_VP);
         if(Mode_flag)
         {
           rtscheck.RTS_SndData(ExchangePageBase + 1, ExchangepageAddr);
@@ -2314,21 +2314,19 @@ void RTSSHOW::RTS_HandleData()
 
     break;
     case ZOffsetKey:
+    {
         last_zoffset = zprobe_zoffset;
-        if((float)recdat.data[0] >= 32767)
-        {
-          zprobe_zoffset = ((float)recdat.data[0] - 65537) / 100 +0.0001;
-        }
-        else
-        {
-          zprobe_zoffset = ((float)recdat.data[0]) / 100 +0.0001;
-        }
+        const int32_t raw_zoffset = recdat.data[0];
+        zprobe_zoffset = (raw_zoffset >= 32768
+          ? raw_zoffset - 65536
+          : raw_zoffset) / 100.0f;
         if(WITHIN((zprobe_zoffset), Z_PROBE_OFFSET_RANGE_MIN, Z_PROBE_OFFSET_RANGE_MAX))
         {
           babystep.add_mm(Z_AXIS, zprobe_zoffset - last_zoffset);
         }
         probe.offset.z = zprobe_zoffset;
-        RTS_SndData(probe.offset.z * 100, AUTO_BED_LEVEL_ZOFFSET_VP);  
+        RTS_SndData((int)LROUND(probe.offset.z * 100.0f), AUTO_BED_LEVEL_ZOFFSET_VP);
+    }
     break;
     case TMCDriver:
       if (recdat.data[0] == 1)//current 
@@ -2551,7 +2549,7 @@ void RTSSHOW::RTS_HandleData()
       }
       rtscheck.RTS_SndData((unsigned char)card.percentDone(), PRINT_PROCESS_VP);
 
-      RTS_SndData(probe.offset.z * 100, AUTO_BED_LEVEL_ZOFFSET_VP);
+      RTS_SndData((int)LROUND(probe.offset.z * 100.0f), AUTO_BED_LEVEL_ZOFFSET_VP);
 
       RTS_SndData(feedrate_percentage, PRINT_SPEED_RATE_VP);
       RTS_SndData(thermalManager.temp_hotend[0].target, HEAD0_SET_TEMP_VP);
