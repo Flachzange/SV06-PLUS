@@ -687,10 +687,8 @@ G29_TYPE GcodeSuite::G29() {
           #elif ENABLED(AUTO_BED_LEVELING_BILINEAR)
 
             const float z = abl.measured_z + abl.Z_offset;
-            if(abl.meshCount.x == 0)
-              abl.z_values[abl.meshCount.x][abl.meshCount.y] = z + 0.12f;
-            else
             abl.z_values[abl.meshCount.x][abl.meshCount.y] = z;
+            
             TERN_(EXTENSIBLE_UI, ExtUI::onMeshUpdate(abl.meshCount, z));
             #if ENABLED(RTS_AVAILABLE)
               if((showcount ++) < GRID_MAX_POINTS_X * GRID_MAX_POINTS_Y)
